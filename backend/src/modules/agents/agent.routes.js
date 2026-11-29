@@ -294,6 +294,42 @@ router.post('/tenant-requests', asyncHandler(async (req, res) => {
   })
 }))
 
+// ── GET /agents/lottery-session — YON SÈL KONT, YON SÈL KÒD
+// Ajan an (deja apwouve pa Super Admin) pa bezwen kreye okenn lòt kont: sèvè sa a mande backend
+// lotri a yon sesyon pou kòd pwomo li a (kont lotri a kreye otomatikman la premye fwa).
+// Konsa kòd la mache pou Stock/Komès, Patnè Bolèt ak lyen Plus Lotterie a.
+// Environment Render (pa janm nan kòd la): AGENT_BRIDGE_KEY (menm valè ak sèvè lotri a),
+// LOTTERY_API_URL (opsyonèl, pa defo https://plusgroup-lottery-api.onrender.com/api/v1).
+router.get('/lottery-session', asyncHandler(async (req, res) => {
+  const key = process.env.AGENT_BRIDGE_KEY || ''
+  if (key.length < 24) {
+    return res.status(503).json({ success: false, message: 'Pwogram Plus Lotterie a poko aktive pou ajan yo. Kontakte Plus Group.' })
+  }
+  const base = (process.env.LOTTERY_API_URL || 'https://plusgroup-lottery-api.onrender.com/api/v1').replace(/\/$/, '')
+  const full = await prisma.agent.findUnique({ where: { id: req.agent.id }, select: { natcashNumber: true } })
+  let r, data
+  try {
+    r = await fetch(`${base}/bridge/agents/session`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'x-bridge-key': key },
+      body: JSON.stringify({
+        pgCode: req.agent.promoCode, fullName: req.agent.fullName, phone: req.agent.phone,
+        email: req.agent.email, city: req.agent.city, natcash: full?.natcashNumber || undefined,
+      }),
+      signal: AbortSignal.timeout(20000),
+    })
+    data = await r.json().catch(() => null)
+  } catch (e) {
+    console.warn('[lottery-session]', e.message)
+    return res.status(502).json({ success: false, message: 'Sèvè Plus Lotterie a pa reponn. Eseye ankò nan yon ti moman.' })
+  }
+  if (!r.ok || !data?.data?.token) {
+    const msg = (data && (Array.isArray(data.message) ? data.message[0] : data.message)) || `Erè ${r.status}`
+    return res.status(r.status === 401 ? 502 : r.status).json({ success: false, message: r.status === 401 ? 'Kle pon ajan an pa menm sou 2 sèvè yo (AGENT_BRIDGE_KEY).' : msg })
+  }
+  res.json({ success: true, data: { ...data.data, pgCode: req.agent.promoCode } })
+}))
+
 // ── GET /agents/dashboard — pwofi konplè: tenant yo mennen, komisyon, klasman
 router.get('/dashboard', asyncHandler(async (req, res) => {
   const [tenants, commissions] = await Promise.all([

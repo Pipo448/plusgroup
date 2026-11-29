@@ -1,7 +1,7 @@
 // src/services/lotteryAgentApi.js
-// Koneksyon Espas Ajan PlusGroup → pwogram "Ajan Plus Lotterie" (backend lotri a, sql/032).
-// Kont lotri a separe (pwòp token li), men ajan an konekte l YON SÈL FWA isit la
-// epi li wè toude pwogram yo sou menm paj la.
+// Espas Ajan PlusGroup → pwogram Plus Lotterie yo (Ajan Plus Lotterie + Patnè Bolèt).
+// YON SÈL KONT, YON SÈL KÒD: ajan an pa kreye okenn lòt kont. Sèvè PlusGroup la (ajan an deja
+// apwouve) mande backend lotri a yon sesyon pou kòd pwomo li a — sa fèt otomatikman.
 export const LOTTERY_API = (import.meta.env.VITE_LOTTERY_API_URL || 'https://plusgroup-lottery-api.onrender.com/api/v1').replace(/\/$/, '')
 export const LOTTERY_SITE = (import.meta.env.VITE_LOTTERY_SITE_URL || 'https://pluslotterie.com').replace(/\/$/, '')
 const KEY = 'pg-agent-lottery'
@@ -34,21 +34,24 @@ async function call(path, { method = 'GET', body, auth = false } = {}) {
 }
 
 export const lotteryAgentApi = {
-  // pgCode = kòd pwomo Espas Ajan an: li konekte ak kont lotri a (super admin ka itilize l sou bolèt yo)
-  async login(identifier, password, pgCode) {
-    const r = await call('/public/agents/login', { method: 'POST', body: { identifier, password, pgCode } })
-    setLotterySession(r.data); return r.data
-  },
-  async register(body) {
-    const r = await call('/public/agents/register', { method: 'POST', body })
-    setLotterySession(r.data); return r.data
+  // Sesyon otomatik pou ajan konekte a (GET /agents/lottery-session sou sèvè PlusGroup la)
+  async autoSession() {
+    const { agentApi } = await import('./agentApi')
+    try {
+      const r = await agentApi.get('/agents/lottery-session')
+      const d = r.data?.data
+      if (!d?.token) throw new Error('Pa gen sesyon')
+      setLotterySession(d); return d
+    } catch (e) {
+      const msg = e.response?.data?.message || e.message || 'Plus Lotterie pa disponib kounye a'
+      const err = new Error(msg); err.status = e.response?.status; throw err
+    }
   },
   logout: () => setLotterySession(null),
   programs: () => call('/public/agents/programs').then((r) => r?.data || []),
   me: () => call('/ref-agent/me', { auth: true }).then((r) => r.data),
   // Patnè Bolèt: bolèt ajan an te mennen ($ pa POS chak mwa)
   partners: () => call('/ref-agent/partners', { auth: true }).then((r) => r.data),
-  pgLink: (pgCode) => call('/ref-agent/pg-link', { method: 'POST', auth: true, body: { pgCode } }),
   join: (slug) => call(`/ref-agent/programs/${encodeURIComponent(slug)}/join`, { method: 'POST', auth: true }),
   payout: (slug, amount) => call('/ref-agent/payouts', { method: 'POST', auth: true, body: { slug, amount } }),
   // Ouvri espas lotri a san rekonekte (token nan "#", li pa janm ale sou sèvè a)
