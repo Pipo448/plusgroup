@@ -34,8 +34,9 @@ async function call(path, { method = 'GET', body, auth = false } = {}) {
 }
 
 export const lotteryAgentApi = {
-  async login(identifier, password) {
-    const r = await call('/public/agents/login', { method: 'POST', body: { identifier, password } })
+  // pgCode = kòd pwomo Espas Ajan an: li konekte ak kont lotri a (super admin ka itilize l sou bolèt yo)
+  async login(identifier, password, pgCode) {
+    const r = await call('/public/agents/login', { method: 'POST', body: { identifier, password, pgCode } })
     setLotterySession(r.data); return r.data
   },
   async register(body) {
@@ -47,6 +48,7 @@ export const lotteryAgentApi = {
   me: () => call('/ref-agent/me', { auth: true }).then((r) => r.data),
   // Patnè Bolèt: bolèt ajan an te mennen ($ pa POS chak mwa)
   partners: () => call('/ref-agent/partners', { auth: true }).then((r) => r.data),
+  pgLink: (pgCode) => call('/ref-agent/pg-link', { method: 'POST', auth: true, body: { pgCode } }),
   join: (slug) => call(`/ref-agent/programs/${encodeURIComponent(slug)}/join`, { method: 'POST', auth: true }),
   payout: (slug, amount) => call('/ref-agent/payouts', { method: 'POST', auth: true, body: { slug, amount } }),
   // Ouvri espas lotri a san rekonekte (token nan "#", li pa janm ale sou sèvè a)

@@ -158,8 +158,8 @@ function LotteryConnect({ agent, onDone, variant = 'referral' }) {
     e.preventDefault()
     setBusy(true); setErr('')
     try {
-      if (mode === 'login') await lotteryAgentApi.login(f.identifier, f.password)
-      else await lotteryAgentApi.register({ fullName: f.fullName, phone: f.phone, email: f.email || undefined, city: f.city, natcash: f.natcash || undefined, password: f.password, slug: (!partner && f.slug) || undefined, adult: f.adult, agree: f.agree })
+      if (mode === 'login') await lotteryAgentApi.login(f.identifier, f.password, agent.promoCode)
+      else await lotteryAgentApi.register({ pgCode: agent.promoCode, fullName: f.fullName, phone: f.phone, email: f.email || undefined, city: f.city, natcash: f.natcash || undefined, password: f.password, slug: (!partner && f.slug) || undefined, adult: f.adult, agree: f.agree })
       toast.success(partner ? 'Kont Patnè Bolèt ou pare!' : 'Kont Plus Lotterie konekte!')
       onDone()
     } catch (e2) { setErr(e2.message) } finally { setBusy(false) }
@@ -308,7 +308,10 @@ export default function AgentDashboardPage() {
     if (!getLotterySession()?.token) { setLotLinked(false); setLot(null); return }
     setLotLinked(true)
     try { setLot(await lotteryAgentApi.me()) } catch (e) { if (e.status === 401) { setLotLinked(false); setLot(null) } }
-  }, [])
+    // Kòd Espas Ajan an → kont lotri a (pou super admin ka mete l sou bolèt la)
+    const pg = data?.agent?.promoCode
+    if (pg) lotteryAgentApi.pgLink(pg).catch(() => {})
+  }, [data?.agent?.promoCode])
   useEffect(() => { loadLottery() }, [loadLottery])
   useEffect(() => {
     if (!lotLinked) { setPartners(null); return }
