@@ -48,7 +48,7 @@ const PROMO_SLIDES = [
   { type: 'image' },
   { type: 'card', tone: 'a', icon: Trophy, title: '100,000 HTG', text: 'Pou fèt fen ane a — bay 3 pi gwo Ajan Sistèm yo.' },
   { type: 'card', tone: 'b', icon: Coins, title: '2% a 5%', text: 'Ajan Plus Lotterie: sou chak fich kliyan ou yo jwe.' },
-  { type: 'card', tone: 'c', icon: Wallet, title: 'Komisyon chak mwa', text: 'Pou tout tan yon antrepriz ou mennen rete abòne.' },
+  { type: 'card', tone: 'c', icon: Wallet, title: 'Patnè Bolèt', text: 'Mennen yon bolèt: ou touche sou chak POS li chak mwa.' },
 ]
 
 function Promo() {
@@ -138,8 +138,12 @@ async function makeFlyer({ title, subtitle, link, code, footer }) {
   return c.toDataURL('image/png')
 }
 
-/* ─── Kont Plus Lotterie: konekte / kreye (yon sèl fwa) ─── */
-function LotteryConnect({ agent, onDone }) {
+/* ─── Kont Plus Lotterie: konekte / kreye (yon sèl fwa) ───
+   variant="referral" → Ajan Plus Lotterie (lyen parenaj: kliyan ki jwe anba l)
+   variant="partner"  → Patnè Bolèt (ajan sou teren ki mennen pwopriyetè bolèt vin sou Plus Lotterie)
+   Se menm kont ajan lotri a pou toude: si l gen youn deja, li konekte l. */
+function LotteryConnect({ agent, onDone, variant = 'referral' }) {
+  const partner = variant === 'partner'
   const [mode, setMode] = useState('register')
   const [programs, setPrograms] = useState([])
   const [f, setF] = useState({
@@ -155,8 +159,8 @@ function LotteryConnect({ agent, onDone }) {
     setBusy(true); setErr('')
     try {
       if (mode === 'login') await lotteryAgentApi.login(f.identifier, f.password)
-      else await lotteryAgentApi.register({ fullName: f.fullName, phone: f.phone, email: f.email || undefined, city: f.city, natcash: f.natcash || undefined, password: f.password, slug: f.slug || undefined, adult: f.adult, agree: f.agree })
-      toast.success('Kont Plus Lotterie konekte!')
+      else await lotteryAgentApi.register({ fullName: f.fullName, phone: f.phone, email: f.email || undefined, city: f.city, natcash: f.natcash || undefined, password: f.password, slug: (!partner && f.slug) || undefined, adult: f.adult, agree: f.agree })
+      toast.success(partner ? 'Kont Patnè Bolèt ou pare!' : 'Kont Plus Lotterie konekte!')
       onDone()
     } catch (e2) { setErr(e2.message) } finally { setBusy(false) }
   }
@@ -166,11 +170,26 @@ function LotteryConnect({ agent, onDone }) {
         <button type="button" className={mode === 'register' ? 'on' : ''} onClick={() => setMode('register')}>Vin ajan</button>
         <button type="button" className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>Mwen gen kont deja</button>
       </div>
-      <p className="pga-muted">
-        {mode === 'register'
-          ? 'Chak kliyan ki kreye kont li sou lyen ou a epi ki jwe fich an liy fè w touche yon pousantaj. Bolèt la fikse pousantaj la e se li ki peye w.'
-          : 'Konekte kont ajan Plus Lotterie ou a pou w wè l isit la.'}
-      </p>
+      {partner ? (
+        <div className="pga-muted">
+          {mode === 'register' ? (
+            <>
+              <p style={{ margin: '0 0 6px' }}>Ou se yon ajan sou teren: ou jwenn <b>pwopriyetè bolèt</b> epi ou mennen yo vin sou Plus Lotterie.</p>
+              <ul style={{ margin: 0, paddingLeft: 18 }}>
+                <li>Lè Plus Group kreye bolèt la, li fikse <b>pri chak POS</b> pou pwopriyetè a ak <b>konbyen ou touche sou chak POS</b>.</li>
+                <li>Chak mwa bolèt la peye abònman li, kòb ou kalkile otomatikman sou panèl ou.</li>
+                <li>Se Plus Group ki peye w (pa bolèt la).</li>
+              </ul>
+            </>
+          ) : 'Konekte kont ajan Plus Lotterie ou a (menm kont lan sèvi pou Patnè Bolèt).'}
+        </div>
+      ) : (
+        <p className="pga-muted">
+          {mode === 'register'
+            ? 'Chak kliyan ki kreye kont li sou lyen ou a epi ki jwe fich an liy fè w touche yon pousantaj. Bolèt la fikse pousantaj la e se li ki peye w.'
+            : 'Konekte kont ajan Plus Lotterie ou a pou w wè l isit la.'}
+        </p>
+      )}
       {mode === 'login' ? (
         <label className="pga-field">Telefòn, imèl oswa kòd ajan lotri
           <input required value={f.identifier} onChange={set('identifier')} autoCapitalize="none" />
@@ -186,12 +205,14 @@ function LotteryConnect({ agent, onDone }) {
             <label className="pga-field">NatCash (peman)<input type="tel" value={f.natcash} onChange={set('natcash')} placeholder="Menm ak WhatsApp" /></label>
             <label className="pga-field">Imèl<input type="email" value={f.email} onChange={set('email')} /></label>
           </div>
-          <label className="pga-field">Ak ki bolèt ou vle travay?
-            <select value={f.slug} onChange={set('slug')}>
-              <option value="">Chwazi pita</option>
-              {programs.map((p) => <option key={p.slug} value={p.slug}>{p.name} · {p.defaultRate}%</option>)}
-            </select>
-          </label>
+          {!partner && (
+            <label className="pga-field">Ak ki bolèt ou vle travay?
+              <select value={f.slug} onChange={set('slug')}>
+                <option value="">Chwazi pita</option>
+                {programs.map((p) => <option key={p.slug} value={p.slug}>{p.name} · {p.defaultRate}%</option>)}
+              </select>
+            </label>
+          )}
         </>
       )}
       <label className="pga-field">{mode === 'login' ? 'Modpas' : 'Modpas pou kont lotri a'}
@@ -200,13 +221,63 @@ function LotteryConnect({ agent, onDone }) {
       {mode === 'register' && (
         <>
           <label className="pga-check"><input type="checkbox" checked={f.adult} onChange={set('adult')} />Mwen gen 18 an oswa plis.</label>
-          <label className="pga-check"><input type="checkbox" checked={f.agree} onChange={set('agree')} />Mwen dakò: bolèt la apwouve m, li fikse pousantaj mwen e se li ki peye m.</label>
+          <label className="pga-check"><input type="checkbox" checked={f.agree} onChange={set('agree')} />
+            {partner
+              ? 'Mwen dakò: Plus Group fikse montan mwen touche sou chak POS e se Plus Group ki peye m chak mwa bolèt la peye.'
+              : 'Mwen dakò: bolèt la apwouve m, li fikse pousantaj mwen e se li ki peye m.'}
+          </label>
         </>
       )}
       {err && <p className="pga-err" role="alert">{err}</p>}
       <button type="submit" className="pga-btn pga-btn--red pga-btn--block" disabled={busy || (mode === 'register' && (!f.adult || !f.agree))}>
-        {busy ? 'Tann…' : mode === 'login' ? 'Konekte kont lotri a' : 'Kreye kont Ajan Plus Lotterie'}
+        {busy ? 'Tann…' : mode === 'login' ? 'Konekte kont lotri a' : partner ? 'Kreye kont Patnè Bolèt' : 'Kreye kont Ajan Plus Lotterie'}
       </button>
+    </form>
+  )
+}
+
+/* ─── Patnè Bolèt: voye enfo yon pwopriyetè bay Plus Group pou l louvri kont bolèt la ─── */
+function PartnerRequest({ code, agentName, onDone }) {
+  const [f, setF] = useState({ last: '', first: '', bolet: '', phone: '', city: '', pos: '', kind: 'Bolèt', note: '' })
+  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))
+  function send(e) {
+    e.preventDefault()
+    const msg = [
+      'Bonjou Plus Group 👋 Nouvo bolèt pou Plus Lotterie (Patnè Bolèt).',
+      `Ajan: ${agentName} · Kòd: ${code}`,
+      `Pwopriyetè: ${f.last.trim()} ${f.first.trim()}`,
+      `Non bolèt la: ${f.bolet.trim()}`,
+      `Telefòn: ${f.phone.trim()}`,
+      `Vil: ${f.city.trim()}`,
+      `Kantite POS: ${f.pos || '?'}`,
+      `Sa l vle: ${f.kind}`,
+      f.note.trim() ? `Nòt: ${f.note.trim()}` : '',
+    ].filter(Boolean).join('\n')
+    window.open(`https://wa.me/${PLUS_WA}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener')
+    onDone()
+  }
+  return (
+    <form className="pga-form" onSubmit={send}>
+      <p className="pga-muted">Ranpli enfo pwopriyetè a. Mesaj la ale sou WhatsApp Plus Group ak kòd ou <b>{code}</b>: Plus Group kreye bolèt la, fikse pri chak POS, epi mete w kòm ajan patnè.</p>
+      <div className="pga-grid2">
+        <label className="pga-field">Siyati pwopriyetè a<input required maxLength={80} value={f.last} onChange={set('last')} /></label>
+        <label className="pga-field">Non pwopriyetè a<input required maxLength={80} value={f.first} onChange={set('first')} /></label>
+      </div>
+      <label className="pga-field">Non bolèt la<input required maxLength={80} value={f.bolet} onChange={set('bolet')} placeholder="Egz. Loto La Victoire" /></label>
+      <div className="pga-grid2">
+        <label className="pga-field">Telefòn pwopriyetè a<input required type="tel" value={f.phone} onChange={set('phone')} placeholder="3700-0000" /></label>
+        <label className="pga-field">Vil<input required maxLength={60} value={f.city} onChange={set('city')} /></label>
+      </div>
+      <div className="pga-grid2">
+        <label className="pga-field">Kantite POS (machin)<input required inputMode="numeric" value={f.pos} onChange={(e) => setF((x) => ({ ...x, pos: e.target.value.replace(/\D/g, '').slice(0, 4) }))} /></label>
+        <label className="pga-field">Sa l vle
+          <select value={f.kind} onChange={set('kind')}>
+            <option>Bolèt</option><option>Paryaj</option><option>Bolèt + Paryaj</option>
+          </select>
+        </label>
+      </div>
+      <label className="pga-field">Nòt (opsyonèl)<input maxLength={200} value={f.note} onChange={set('note')} /></label>
+      <button type="submit" className="pga-btn pga-btn--orange pga-btn--block">Voye bay Plus Group sou WhatsApp</button>
     </form>
   )
 }
@@ -404,9 +475,9 @@ export default function AgentDashboardPage() {
                 <span style={{ fontSize: 22, lineHeight: 1 }} aria-hidden="true">🎱</span>Ajan Plus Lotterie
                 <small>{!lotLinked ? 'Aktive l' : lotApproved.length ? `${lotApproved.length} bolèt` : 'Chwazi yon bolèt'}</small>
               </button>
-              <button type="button" className={`pga-prog pga-prog--gold ${pt.tenants ? 'on' : ''}`} onClick={() => (lotLinked ? go('patne') : setSheet({ kind: 'connect' }))}>
+              <button type="button" className={`pga-prog pga-prog--gold ${pt.tenants ? 'on' : ''}`} onClick={() => (lotLinked ? go('patne') : setSheet({ kind: 'partner' }))}>
                 <span className="go"><ArrowRight size={14} /></span><Building2 size={28} />Patnè Bolèt
-                <small>{!lotLinked ? 'Aktive l' : pt.tenants ? `${pt.tenants} bolèt · ${usd(pt.monthly)}/mwa` : '2 $ pa POS chak mwa'}</small>
+                <small>{!lotLinked ? 'Aktive l' : pt.tenants ? `${pt.tenants} bolèt · ${usd(pt.monthly)}/mwa` : 'Touche sou chak POS'}</small>
               </button>
             </div>
 
@@ -624,16 +695,17 @@ export default function AgentDashboardPage() {
         {view === 'patne' && (
           <section className="pga-card">
             <Head icon={Building2} title="Patnè Bolèt" />
-            <p className="pga-muted">Mennen yon antrepriz bolèt sou Plus Lotterie: chak mwa li peye abònman li, ou touche <b>{usd(2)}</b> sou chak machin POS li konekte, kèlkeswa pri abònman an.</p>
+            <p className="pga-muted">Ou se ajan sou teren: ou jwenn pwopriyetè bolèt epi ou mennen yo vin sou Plus Lotterie. Pou chak bolèt, Plus Group fikse <b>pri chak POS</b> pou pwopriyetè a ak <b>montan ou touche sou chak POS</b>. Chak mwa bolèt la peye, kòb ou kalkile otomatikman isit la.</p>
             <ol className="pga-steps">
-              <li>Bay antrepriz la kòd pwomo ou: <b>{partners?.code || lot?.agent?.code || '—'}</b></li>
-              <li>Lè Plus Group aktive bolèt la, li mete kòd ou sou li.</li>
-              <li>Chak mwa bolèt la peye, montan ou a anrejistre otomatikman; Plus Group peye w.</li>
+              <li>Jwenn yon pwopriyetè bolèt ki vle Plus Lotterie.</li>
+              <li>Voye enfo li bay Plus Group ak bouton anba a (kòd ou: <b>{partners?.code || lot?.agent?.code || '—'}</b>).</li>
+              <li>Plus Group kreye bolèt la, fikse pri yo epi mete w kòm ajan patnè.</li>
+              <li>Chak mwa bolèt la peye: POS aktif × montan pa w. Plus Group peye w.</li>
             </ol>
-            {partners?.code && (
+            {(partners?.code || lot?.agent?.code) && (
               <div className="pga-row" style={{ marginTop: 8 }}>
-                <button type="button" className="pga-btn pga-btn--ghost" onClick={() => copy(partners.code, 'Kòd pwomo kopye!')}><Copy size={15} /> Kopye kòd la</button>
-                <a className="pga-btn pga-btn--orange" href={`https://wa.me/${PLUS_WA}?text=${encodeURIComponent(`Bonjou Plus Group, mwen se ajan ${partners.code}. Mwen gen yon antrepriz bolèt ki vle Plus Lotterie.`)}`} target="_blank" rel="noopener noreferrer">Voye yon bolèt bay Plus Group</a>
+                <button type="button" className="pga-btn pga-btn--orange" onClick={() => setSheet({ kind: 'request' })}><Plus size={15} /> Voye yon bolèt bay Plus Group</button>
+                <button type="button" className="pga-btn pga-btn--ghost" onClick={() => copy(partners?.code || lot?.agent?.code, 'Kòd kopye!')}><Copy size={15} /> Kopye kòd la</button>
               </div>
             )}
             {partners?.setup && <p className="pga-muted" style={{ marginTop: 10 }}>Pati sa a poko aktive. Tounen pita.</p>}
@@ -651,7 +723,7 @@ export default function AgentDashboardPage() {
               <ul className="pga-list">
                 {partners.tenants.map((t) => (
                   <li key={t.name}>
-                    <span className="pga-li"><b>{t.name}</b><small>{t.pos} POS aktif × {usd(t.rateUsd)}</small></span>
+                    <span className="pga-li"><b>{t.name}</b><small>{t.pos} POS aktif × {usd(t.rateUsd)} pou ou{t.ownerPriceUsd != null ? ` · pwopriyetè a peye ${usd(t.ownerPriceUsd)}/POS` : ''}</small></span>
                     <b style={{ whiteSpace: 'nowrap' }}>{usd(t.monthlyUsd)}<small style={{ fontWeight: 600, color: 'var(--muted)' }}>/mwa</small></b>
                   </li>
                 ))}
@@ -673,7 +745,7 @@ export default function AgentDashboardPage() {
                 </ul>
               </>
             )}
-            {partners && !(partners.tenants || []).length && !partners.setup && <p className="pga-muted" style={{ marginTop: 6 }}>Ou poko gen bolèt patnè. Lè Plus Group mete kòd ou sou yon bolèt, li parèt isit la.</p>}
+            {partners && !(partners.tenants || []).length && !partners.setup && <p className="pga-muted" style={{ marginTop: 6 }}>Ou poko gen bolèt patnè. Lè Plus Group kreye bolèt ou mennen an ak kòd ou, li parèt isit la.</p>}
           </section>
         )}
 
@@ -709,6 +781,16 @@ export default function AgentDashboardPage() {
       {sheet?.kind === 'connect' && (
         <Sheet title="Ajan Plus Lotterie" onClose={() => setSheet(null)}>
           <LotteryConnect agent={agent} onDone={() => { setSheet(null); loadLottery(); go('pwogram') }} />
+        </Sheet>
+      )}
+      {sheet?.kind === 'partner' && (
+        <Sheet title="Patnè Bolèt" onClose={() => setSheet(null)}>
+          <LotteryConnect agent={agent} variant="partner" onDone={() => { setSheet(null); loadLottery(); go('patne') }} />
+        </Sheet>
+      )}
+      {sheet?.kind === 'request' && (
+        <Sheet title="Voye yon bolèt bay Plus Group" onClose={() => setSheet(null)}>
+          <PartnerRequest code={partners?.code || lot?.agent?.code || ''} agentName={agent.fullName} onDone={() => setSheet(null)} />
         </Sheet>
       )}
       {sheet?.kind === 'pick' && (
