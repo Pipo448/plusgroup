@@ -162,7 +162,15 @@ function LotteryConnect({ agent, onDone, variant = 'referral' }) {
       else await lotteryAgentApi.register({ pgCode: agent.promoCode, fullName: f.fullName, phone: f.phone, email: f.email || undefined, city: f.city, natcash: f.natcash || undefined, password: f.password, slug: (!partner && f.slug) || undefined, adult: f.adult, agree: f.agree })
       toast.success(partner ? 'Kont Patnè Bolèt ou pare!' : 'Kont Plus Lotterie konekte!')
       onDone()
-    } catch (e2) { setErr(e2.message) } finally { setBusy(false) }
+    } catch (e2) {
+      // Li deja gen kont ajan an (menm kont pou tout pwogram yo): pase sou "Mwen gen kont deja"
+      // ak nimewo li deja ranpli — li jis mete modpas kont sa a, li pa bezwen chanje imèl.
+      if (e2.status === 409 && mode === 'register') {
+        setMode('login')
+        setF((x) => ({ ...x, identifier: x.phone || x.email || x.identifier, password: '' }))
+        setErr('Ou deja gen yon kont ajan ak nimewo sa a. Mete modpas kont sa a pou konekte l — se menm kont lan pou Patnè Bolèt ak Ajan Plus Lotterie.')
+      } else setErr(e2.message)
+    } finally { setBusy(false) }
   }
   return (
     <form className="pga-form" onSubmit={submit}>
