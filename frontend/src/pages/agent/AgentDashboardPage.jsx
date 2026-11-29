@@ -176,7 +176,7 @@ function LotteryConnect({ agent, onDone, variant = 'referral' }) {
             <>
               <p style={{ margin: '0 0 6px' }}>Ou se yon ajan sou teren: ou jwenn <b>pwopriyetè bolèt</b> epi ou mennen yo vin sou Plus Lotterie.</p>
               <ul style={{ margin: 0, paddingLeft: 18 }}>
-                <li>Lè Plus Group kreye bolèt la, li fikse <b>pri chak POS</b> pou pwopriyetè a ak <b>konbyen ou touche sou chak POS</b>.</li>
+                <li>Si bolèt la peye <b>8 $ oswa plis</b> pa POS chak mwa, ou touche <b>2 $ pa POS</b>. Si l peye <b>6 $ a 7,99 $</b>, ou touche <b>1 $ pa POS</b>.</li>
                 <li>Chak mwa bolèt la peye abònman li, kòb ou kalkile otomatikman sou panèl ou.</li>
                 <li>Se Plus Group ki peye w (pa bolèt la).</li>
               </ul>
@@ -223,7 +223,7 @@ function LotteryConnect({ agent, onDone, variant = 'referral' }) {
           <label className="pga-check"><input type="checkbox" checked={f.adult} onChange={set('adult')} />Mwen gen 18 an oswa plis.</label>
           <label className="pga-check"><input type="checkbox" checked={f.agree} onChange={set('agree')} />
             {partner
-              ? 'Mwen dakò: Plus Group fikse montan mwen touche sou chak POS e se Plus Group ki peye m chak mwa bolèt la peye.'
+              ? 'Mwen dakò: montan mwen touche sou chak POS depann de pri bolèt la peye (8 $+ → 2 $, 6 $ → 1 $), e se Plus Group ki peye m chak mwa bolèt la peye.'
               : 'Mwen dakò: bolèt la apwouve m, li fikse pousantaj mwen e se li ki peye m.'}
           </label>
         </>
@@ -695,7 +695,7 @@ export default function AgentDashboardPage() {
         {view === 'patne' && (
           <section className="pga-card">
             <Head icon={Building2} title="Patnè Bolèt" />
-            <p className="pga-muted">Ou se ajan sou teren: ou jwenn pwopriyetè bolèt epi ou mennen yo vin sou Plus Lotterie. Pou chak bolèt, Plus Group fikse <b>pri chak POS</b> pou pwopriyetè a ak <b>montan ou touche sou chak POS</b>. Chak mwa bolèt la peye, kòb ou kalkile otomatikman isit la.</p>
+            <p className="pga-muted">Ou se ajan sou teren: ou jwenn pwopriyetè bolèt epi ou mennen yo vin sou Plus Lotterie. Sa ou touche depann de pri bolèt la peye pou chak POS chak mwa: <b>8 $ oswa plis → 2 $ pa POS</b> · <b>6 $ a 7,99 $ → 1 $ pa POS</b>. Chak mwa bolèt la peye, kòb ou kalkile otomatikman isit la.</p>
             <ol className="pga-steps">
               <li>Jwenn yon pwopriyetè bolèt ki vle Plus Lotterie.</li>
               <li>Voye enfo li bay Plus Group ak bouton anba a (kòd ou: <b>{partners?.code || lot?.agent?.code || '—'}</b>).</li>
