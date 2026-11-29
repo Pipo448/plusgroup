@@ -161,7 +161,7 @@ function PartnerRequest({ code, agentName, onDone }) {
       `Non bolèt la: ${f.bolet.trim()}`,
       `Telefòn: ${f.phone.trim()}`,
       `Vil: ${f.city.trim()}`,
-      `Kantite POS: ${f.pos || '?'}`,
+      `Kantite POS: ${f.pos || 'poko konnen (l ap ajoute machin yo piti piti)'}`,
       `Sa l vle: ${f.kind}`,
       f.note.trim() ? `Nòt: ${f.note.trim()}` : '',
     ].filter(Boolean).join('\n')
@@ -181,7 +181,7 @@ function PartnerRequest({ code, agentName, onDone }) {
         <label className="pga-field">Vil<input required maxLength={60} value={f.city} onChange={set('city')} /></label>
       </div>
       <div className="pga-grid2">
-        <label className="pga-field">Kantite POS (machin)<input required inputMode="numeric" value={f.pos} onChange={(e) => setF((x) => ({ ...x, pos: e.target.value.replace(/\D/g, '').slice(0, 4) }))} /></label>
+        <label className="pga-field">Kantite POS (si l konnen)<input inputMode="numeric" placeholder="Pa obligatwa" value={f.pos} onChange={(e) => setF((x) => ({ ...x, pos: e.target.value.replace(/\D/g, '').slice(0, 4) }))} /></label>
         <label className="pga-field">Sa l vle
           <select value={f.kind} onChange={set('kind')}>
             <option>Bolèt</option><option>Paryaj</option><option>Bolèt + Paryaj</option>
@@ -623,12 +623,12 @@ export default function AgentDashboardPage() {
         {view === 'patne' && (
           <section className="pga-card">
             <Head icon={Building2} title="Patnè Bolèt" />
-            <p className="pga-muted">Ou se ajan sou teren: ou jwenn pwopriyetè bolèt epi ou mennen yo vin sou Plus Lotterie. Sa ou touche depann de pri bolèt la peye pou chak POS chak mwa: <b>8 $ oswa plis → 2 $ pa POS</b> · <b>6 $ a 7,99 $ → 1 $ pa POS</b>. Chak mwa bolèt la peye, kòb ou kalkile otomatikman isit la.</p>
+            <p className="pga-muted">Ou se ajan sou teren: ou jwenn pwopriyetè bolèt epi ou mennen yo vin sou Plus Lotterie. Sa ou touche depann de pri bolèt la peye pou chak POS chak mwa: <b>8 $ oswa plis → 2 $ pa POS</b> · <b>6 $ a 7,99 $ → 1 $ pa POS</b>. Se sèlman machin ki vann <b>15 000 goud bolèt oswa plis</b> nan mwa a ki konte. Chak mwa bolèt la peye fakti li, kòb ou kalkile otomatikman isit la.</p>
             <ol className="pga-steps">
               <li>Jwenn yon pwopriyetè bolèt ki vle Plus Lotterie.</li>
               <li>Voye enfo li bay Plus Group ak bouton anba a (kòd ou: <b>{agent.promoCode}</b>).</li>
               <li>Plus Group kreye bolèt la, fikse pri yo epi mete w kòm ajan patnè.</li>
-              <li>Chak mwa bolèt la peye: POS aktif × montan pa w. Plus Group peye w.</li>
+              <li>Chak mwa bolèt la peye fakti li: machin peye (15 000 G bolèt oswa plis) × montan pa w. Plus Group peye w.</li>
             </ol>
             {agent.promoCode && (
               <div className="pga-row" style={{ marginTop: 8 }}>
@@ -651,7 +651,7 @@ export default function AgentDashboardPage() {
               <ul className="pga-list">
                 {partners.tenants.map((t) => (
                   <li key={t.name}>
-                    <span className="pga-li"><b>{t.name}</b><small>{t.pos} POS aktif × {usd(t.rateUsd)} pou ou{t.ownerPriceUsd != null ? ` · pwopriyetè a peye ${usd(t.ownerPriceUsd)}/POS` : ''}</small></span>
+                    <span className="pga-li"><b>{t.name}</b><small>{t.pos} {t.posBillable ? 'machin peye mwa sa a' : 'POS aktif'} × {usd(t.rateUsd)} pou ou{t.ownerPriceUsd != null ? ` · pwopriyetè a peye ${usd(t.ownerPriceUsd)}/POS` : ''}</small></span>
                     <b style={{ whiteSpace: 'nowrap' }}>{usd(t.monthlyUsd)}<small style={{ fontWeight: 600, color: 'var(--muted)' }}>/mwa</small></b>
                   </li>
                 ))}
