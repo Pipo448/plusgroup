@@ -252,7 +252,7 @@ const dmy = (d) => String(d || '').split('T')[0].split('-').reverse().join('/')
 // ─────────────────────────────────────────────────────────────
 export default function PlanDetail({
   plan, onBack, onAddMember, onPaymentSaved, onBlindDraw,
-  onEditPlan, onClosePlan, onMemberAction, onToggleDynamic, onToggleManualTime, onToggleHidePosition, onRecalculate, printer, onAdjustPosition, onCorrectPaymentTime,
+  onEditPlan, onClosePlan, onMemberAction, onToggleDynamic, onToggleManualTime, onToggleHidePosition, onRecalculate, printer, onAdjustPosition, onCorrectPaymentTime, onReopenPlan,
 }) {
   const [viewMember,       setView]             = useState(null)
   const [viewMemberSlots,  setSlots]            = useState(null)
@@ -452,7 +452,10 @@ export default function PlanDetail({
       {/* ════════ AVÈTISMAN ════════ */}
       {isPlanClosed && (
         <div className="ke-alert" style={{ '--c': T.red, '--cbg': hexA(T.red, .07), '--cbd': hexA(T.red, .25) }}>
-          <StopCircle size={17} /><div><b>Plan sa a fèmen.</b> Pa ka enskri ni make nouvo peman.</div>
+          <StopCircle size={17} /><div style={{ flex: 1, minWidth: 0 }}><b>Plan sa a fèmen.</b> Pa ka enskri ni make nouvo peman.</div>
+          {onReopenPlan && (
+            <button className="ke-btn ke-btn-soft" style={{ height: 38, flexShrink: 0 }} onClick={onReopenPlan}><Unlock size={15} /> Rouvri plan</button>
+          )}
         </div>
       )}
       {(blockedCount > 0 || lateCount > 0) && (

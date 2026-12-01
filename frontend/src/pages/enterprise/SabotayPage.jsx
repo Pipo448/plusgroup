@@ -23,6 +23,7 @@ import {
 } from './sabotayComponents'
 
 import PlanDetail from './PlanDetail'
+import { ModalReopenPlan } from './sabotayModals'
 import { useSabotayMutations } from './useSabotayMutations'
 import { KANE_STYLES, T, hexA, todayLabel } from './kane-epay/kaneEpayConstants'
 import { StatCard, GlassStat, Ring, AnimatedNumber, AnimatedInt, Track, Chip, Spinner, fmtInt } from './kane-epay/KaneEpayComponents'
@@ -86,6 +87,7 @@ export default function SabotayPage() {
   const [showAddMember, setAddMember]   = useState(false)
   const [showDraw,      setDraw]        = useState(false)
   const [showClosePlan, setClosePlan]   = useState(false)
+  const [showReopen,    setReopen]      = useState(false)
   const [memberCreds,   setMemberCreds] = useState(null)
   const [search,        setSearch]      = useState('')
   const [statusFilter,  setStatusFilter] = useState('all')
@@ -110,6 +112,7 @@ export default function SabotayPage() {
       if (credentials) setMemberCreds({ member: saved, credentials })
     },
     onCloseDone: () => setClosePlan(false),
+    onReopenDone: () => setReopen(false),
   })
 
   const { today, currentTime } = getHaitiNow()
@@ -170,6 +173,11 @@ export default function SabotayPage() {
           onClose={() => setClosePlan(false)}
           onConfirm={() => mutations.closePlan.mutate(activePlan.id)} />
       )}
+      {showReopen && activePlan && (
+        <ModalReopenPlan plan={activePlan} loading={mutations.reopenPlan.isPending}
+          onClose={() => setReopen(false)}
+          onConfirm={() => mutations.reopenPlan.mutate(activePlan.id)} />
+      )}
       {memberCreds && (
         <ModalMemberCredentials member={memberCreds.member} credentials={memberCreds.credentials}
           positions={memberCreds.positions} payoutDates={memberCreds.payoutDates}
@@ -205,6 +213,7 @@ export default function SabotayPage() {
           onBlindDraw={() => setDraw(true)}
           onEditPlan={() => setEditing(activePlan)}
           onClosePlan={() => setClosePlan(true)}
+          onReopenPlan={() => setReopen(true)}
           onToggleDynamic={(planId) => mutations.toggleDynamic.mutate(planId)}
           onToggleManualTime={(planId) => mutations.toggleManualTime.mutate(planId)}
           onToggleHidePosition={(planId) => mutations.toggleHidePosition.mutate(planId)}

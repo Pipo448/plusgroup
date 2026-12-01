@@ -25,6 +25,7 @@ export function useSabotayMutations({
   onEditDone,
   onAddDone,
   onCloseDone,
+  onReopenDone,
 }) {
   const qc = useQueryClient()
 
@@ -92,6 +93,21 @@ export function useSabotayMutations({
       }
       toast.success('✅ Plan fèmen!')
       onCloseDone?.()
+    },
+    onError: (e) => toast.error(e.message),
+  })
+
+  // ─── Rouvri Plan Fèmen ────────────────────────────────────
+  const reopenPlan = useMutation({
+    mutationFn: (id) =>
+      apiFetch(`/sabotay/plans/${id}/close`, { method: 'POST', body: JSON.stringify({ reopen: true }) }),
+    onSuccess: (r, id) => {
+      const reopened = r?.plan || r
+      qc.setQueryData(['sabotay-plans'], (old) =>
+        Array.isArray(old) ? old.map(p => (p.id === id ? { ...p, status: reopened?.status || 'active' } : p)) : old
+      )
+      toast.success('🔓 Plan rouvri! Ou kapab enskri manm kounye a.')
+      onReopenDone?.()
     },
     onError: (e) => toast.error(e.message),
   })
@@ -404,7 +420,7 @@ export function useSabotayMutations({
 })
 
   return {
-    createPlan, updatePlan, closePlan,
+    createPlan, updatePlan, closePlan, reopenPlan,
     addMember, markPayment, correctPaymentTime, memberAction, blindDraw,
     toggleDynamic, toggleManualTime, toggleHidePosition, recalculate,
     adjustPosition,

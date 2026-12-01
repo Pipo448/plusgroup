@@ -863,6 +863,19 @@ async function closePlan(tenantId, planId, userId) {
   return { ...updated, pendingRefunds }
 }
 
+// ✅ NOUVO: ROUVRI YON PLAN FÈMEN — pou ka ajoute yon manm ki te bliye.
+// Plan an tounen "active". Kalandriye, dat touche, montan ak pozisyon rekalkile pou kont yo
+// (yo baze sou kantite manm aktyèl la), donk lè nou ajoute yon manm tout bagay ajiste otomatikman.
+async function reopenPlan(tenantId, planId, userId) {
+  const plan = await prisma.sabotayPlan.findFirst({ where: { id: planId, tenantId } })
+  if (!plan) throw new Error('Plan pa jwenn.')
+  if (plan.status !== 'closed' && plan.status !== 'finished') throw new Error('Plan sa a deja ouvè.')
+  return prisma.sabotayPlan.update({
+    where: { id: planId }, data: { status: 'active' },
+    include: { creator: { select: { fullName: true } }, _count: { select: { members: true } } },
+  })
+}
+
 async function addToAdminCash(tenantId, planId, planName, type, amount, memberId, memberName, description) {
   if (!amount || amount <= 0) return null
   try {
@@ -1245,7 +1258,7 @@ module.exports = {
   getStats, getPlans, getPlanById, createPlan, updatePlan, deletePlan,
   blindDraw, getMembers, addMember, updateMember, removeMember,
   getPayments, markPaid, correctPaymentTime, unmarkPaid, getMemberAccount,
-  findSolAccountByPhone, getSolAccountPositions, closePlan,
+  findSolAccountByPhone, getSolAccountPositions, closePlan, reopenPlan,
   memberAction, getAdminCash, addToAdminCash,
   adjustMemberPosition,
   repairCorruptedPositions,

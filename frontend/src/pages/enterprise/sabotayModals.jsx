@@ -751,13 +751,41 @@ export function ModalClosePlan({ plan, onClose, onConfirm, loading }) {
 }
 
 // ─────────────────────────────────────────────────────────────
+// MODAL: ROUVRI PLAN FÈMEN
+// ─────────────────────────────────────────────────────────────
+export function ModalReopenPlan({ plan, onClose, onConfirm, loading }) {
+  const footer = (
+    <>
+      <button className="ke-fbtn" onClick={onClose}>Anile</button>
+      <button className="ke-fbtn main dark" onClick={onConfirm} disabled={loading}>
+        {loading ? <Spinner size={16} /> : <Unlock size={17} />} {loading ? 'Ap rouvri...' : 'Rouvri plan an'}
+      </button>
+    </>
+  )
+  return (
+    <Modal onClose={onClose} title="Rouvri plan an" subtitle={plan.name} icon={<Unlock size={20} />} width={460} footer={footer}>
+      <div className="ke-col" style={{ gap: 14 }}>
+        <div className="ke-alert" style={{ '--c': T.blue, '--cbg': hexA(T.blue, .06), '--cbd': hexA(T.blue, .2), margin: 0 }}>
+          <Info size={16} />
+          <div>Plan an ap tounen <b>aktif</b>: ou ap kapab enskri nouvo manm ak make peman ankò. Lè w ajoute yon manm, kantite manm nan, dat touche yo ak montan yo <b>rekalkile otomatikman</b>.</div>
+        </div>
+        <div className="ke-alert" style={{ '--c': T.orange, '--cbg': hexA(T.orange, .08), '--cbd': hexA(T.orange, .3), margin: 0 }}>
+          <AlertTriangle size={16} />
+          <div>Kalandriye a ap chanje pou chak manm ki poko touche. Pase pa manm yo si gen dat ki deplase.</div>
+        </div>
+      </div>
+    </Modal>
+  )
+}
+
+// ─────────────────────────────────────────────────────────────
 // MODAL: KREDANSYÈL
 // ─────────────────────────────────────────────────────────────
 export function ModalMemberCredentials({ member, credentials, onClose, positions, payoutDates }) {
   useSmStyles()
   const [copied, setCopied] = useState(false)
   const isExisting = credentials?.isExisting
-  const url = 'https://app.plusgroupe.com/app/sol/login'
+  const url = 'https://app.plusgroupe.com/sol.html'
   const text = isExisting
     ? `Non: ${member.name}\nItilizatè: ${credentials.username}\nURL: ${url}`
     : `Non: ${member.name}\nItilizatè: ${credentials?.username}\nModpas: ${credentials?.password}\nURL: ${url}`
@@ -802,7 +830,7 @@ export function ModalMemberCredentials({ member, credentials, onClose, positions
         )}
 
         <div className="ke-col" style={{ gap: 10 }}>
-          <div><label className="ke-label"><Link2 size={11} style={{ verticalAlign: '-1px' }} /> URL koneksyon</label><div className="sm-cred" style={{ color: T.teal, fontSize: 13 }}>app.plusgroupe.com/app/sol/login</div></div>
+          <div><label className="ke-label"><Link2 size={11} style={{ verticalAlign: '-1px' }} /> URL koneksyon</label><div className="sm-cred" style={{ color: T.teal, fontSize: 13 }}>app.plusgroupe.com/sol.html</div></div>
           <div><label className="ke-label">Non itilizatè</label><div className="sm-cred" style={{ fontSize: 18 }}>{credentials?.username}</div></div>
           {!isExisting && credentials?.password && (
             <div><label className="ke-label">Modpas pwovizwa</label>
@@ -996,7 +1024,7 @@ export function MemberVirtualAccount({ member, plan, onClose, printer, allMember
                 </div>
               )}
             </div>
-            <p style={{ margin: '8px 0 0', fontSize: 12, color: D.muted, fontWeight: 600 }}>app.plusgroupe.com/app/sol/login</p>
+            <p style={{ margin: '8px 0 0', fontSize: 12, color: D.muted, fontWeight: 600 }}>app.plusgroupe.com/sol.html</p>
           </div>
         )}
 

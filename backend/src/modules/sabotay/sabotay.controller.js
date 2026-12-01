@@ -193,7 +193,10 @@ exports.getMemberAccount = async (req, res) => {
 exports.closePlan = async (req, res) => {
   try {
     const { tenantId, userId } = getCtx(req)
-    const plan = await svc.closePlan(tenantId, req.params.id, userId)
+    // ✅ NOUVO: { reopen: true } → rouvri yon plan fèmen (menm route, pa gen nouvo route)
+    const plan = req.body?.reopen
+      ? await svc.reopenPlan(tenantId, req.params.id, userId)
+      : await svc.closePlan(tenantId, req.params.id, userId)
     res.json({ success: true, plan })
   } catch (e) {
     res.status(400).json({ success: false, message: e.message })
